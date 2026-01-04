@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Вхід";
+}
+
+<div class="text-center mt-5">
+    <h2>🔐 Вхід у систему</h2>
+    <p>Це ручна імітація авторизації через сесії</p>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form asp-action="Login" method="post" class="d-inline-block text-start">
+        <div class="mb-3">
+            <label class="form-label">Ваше ім'я:</label>
+            <input type="text" name="userName" class="form-control" placeholder="Введіть User" />
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Увійти</button>
+    </form>
+</div>

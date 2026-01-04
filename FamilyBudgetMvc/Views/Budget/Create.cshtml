@@ -1,0 +1,30 @@
+﻿@model FamilyBudgetMvc.Models.Transaction
+
+<h2>Нова транзакція</h2>
+
+<form asp-action="Create" method="post">
+    <div class="form-group mb-2">
+        <label>Опис (на що витратили?):</label>
+        <input asp-for="Description" class="form-control" placeholder="Наприклад: пиво або книги" />
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-2">
+        <label>Сума:</label>
+        <input asp-for="Amount" class="form-control" type="number" step="0.01" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-2">
+        <label>Категорія:</label>
+        <select asp-for="Category" class="form-control">
+            <option>Їжа</option>
+            <option>Транспорт</option>
+            <option>Розваги</option>
+            <option>Комуналка</option>
+            <option>Шкідливі звички</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Зберегти та проаналізувати</button>
+</form>
