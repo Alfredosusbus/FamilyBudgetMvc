@@ -1,0 +1,128 @@
+﻿@model FamilyBudgetMvc.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Аналітика Сімейного Бюджету";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4 text-center">📊 Аналітика сімейного бюджету</h1>
+
+    @if (TempData["LimitAlert"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>⚠️ Попередження системи:</strong> @TempData["LimitAlert"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model.BudgetWarnings.Any())
+    {
+        @foreach (var warning in Model.BudgetWarnings)
+        {
+            <div class="alert alert-warning animate__animated animate__shakeX" role="alert">
+                🛑 @warning
+            </div>
+        }
+    }
+
+    <div class="row text-center mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow-sm">
+                <div class="card-body">
+                    <h5>💰 Загальний баланс сім'ї</h5>
+                    <h3>@Model.TotalBalance.ToString("N2") грн.</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm">
+                <div class="card-body">
+                    <h5>📈 Доходи (Поточний місяць)</h5>
+                    <h3>+@Model.TotalIncomeThisMonth.ToString("N2") грн.</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white shadow-sm">
+                <div class="card-body">
+                    <h5>📉 Витрати (Поточний місяць)</h5>
+                    <h3>-@Model.TotalExpenseThisMonth.ToString("N2") грн.</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">🛡️ Моніторинг місячних лімітів</h5>
+                </div>
+                <div class="card-body">
+                    @if (!Model.CategorySummaries.Any())
+                    {
+                        <p class="text-muted text-center">Ліміти на цей місяць ще не встановлено.</p>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.CategorySummaries)
+                        {
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between font-weight-bold mb-1">
+                                    <span>@item.CategoryName</span>
+                                    <span>@item.Spent.ToString("N0") / @item.Limit.ToString("N0") грн</span>
+                                </div>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar @(item.ProgressPercentage > 100 ? "bg-danger" : "bg-info")"
+                                         role="progressbar"
+                                         style="width: @(item.ProgressPercentage > 100 ? 100 : item.ProgressPercentage)%;"
+                                         aria-valuenow="@item.Spent"
+                                         aria-valuemin="0"
+                                         aria-valuemax="@item.Limit">
+                                        @item.ProgressPercentage.ToString("F0")%
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🕒 Останні транзакції</h5>
+                    <a asp-controller="Transaction" asp-action="Create" class="btn btn-sm btn-light">➕ Додати транзакцію</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Дата</th>
+                                    <th>Категорія</th>
+                                    <th>Рахунок</th>
+                                    <th class="text-end">Сума</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var t in Model.RecentTransactions)
+                                {
+                                    <tr>
+                                        <td>@t.Date.ToString("dd.MM.yyyy")</td>
+                                        <td>@t.Category?.Name</td>
+                                        <td>@t.Account?.Name</td>
+                                        <td class="text-end @(t.Category?.Type == CategoryType.Income ? "text-success font-weight-bold" : "text-danger")">
+                                            @(t.Category?.Type == CategoryType.Income ? "+" : "-")@t.Amount.ToString("N2")
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

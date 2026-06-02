@@ -1,66 +1,19 @@
-﻿using FamilyBudgetMvc.Models;
-using FamilyBudgetMvc.Services;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http; 
-using System.Linq;
+﻿using Microsoft.AspNetCore.Mvc;
+using FamilyBudgetMvc.Data; // Шлях до твого BudgetDbContext
 
 namespace FamilyBudgetMvc.Controllers
 {
     public class BudgetController : Controller
     {
-        private readonly BudgetAiService _aiService;
+        private readonly BudgetDbContext _context;
 
-        public BudgetController(BudgetAiService aiService)
+        // Впроваджуємо реальний контекст БД замість FakeDb
+        public BudgetController(BudgetDbContext context)
         {
-            _aiService = aiService;
+            _context = context;
         }
 
-       
-        private bool IsAuthorized()
-        {
-           
-            return !string.IsNullOrEmpty(HttpContext.Session.GetString("User"));
-        }
-
-        public IActionResult Index()
-        {
-            
-            if (!IsAuthorized()) return RedirectToAction("Login", "Home");
-
-           
-            ViewBag.UserName = HttpContext.Session.GetString("User");
-
-            var data = FakeDb.Transactions.OrderByDescending(x => x.Date).ToList();
-            return View(data);
-        }
-
-        [HttpGet]
-        public IActionResult Create()
-        {
-            if (!IsAuthorized()) return RedirectToAction("Login", "Home");
-            return View();
-        }
-
-        [HttpPost]
-        public IActionResult Create(Transaction transaction)
-        {
-            if (!IsAuthorized()) return RedirectToAction("Login", "Home");
-
-            if (ModelState.IsValid)
-            {
-                transaction.AiVerdict = _aiService.Predict(transaction.Description);
-                FakeDb.Add(transaction);
-                return RedirectToAction("Index");
-            }
-            return View(transaction);
-        }
-
-        public IActionResult Delete(int id)
-        {
-            if (!IsAuthorized()) return RedirectToAction("Login", "Home");
-
-            FakeDb.Delete(id);
-            return RedirectToAction("Index");
-        }
+        // Твоя дія: тепер усередині методів (Index, Create тощо) 
+        // заміни слова "FakeDb.Transactions" на "_context.Transactions"
     }
 }
